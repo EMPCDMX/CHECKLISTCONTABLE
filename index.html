@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Checklist Contable</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --cream: #f5f2eb;
+    --warm-white: #fdfaf4;
+    --ink: #1c1812;
+    --ink-light: #5a5245;
+    --ink-muted: #9a9288;
+    --gold: #b8864e;
+    --gold-light: #e8d5b7;
+    --gold-pale: #f5ede0;
+    --green: #2d6a4f;
+    --green-bg: #edf7f2;
+    --red: #c0392b;
+    --red-bg: #fdf0ee;
+    --amber: #b7600a;
+    --amber-bg: #fef6ec;
+    --slate: #5a6475;
+    --slate-bg: #f0f2f5;
+    --blue: #3b5bdb;
+    --blue-bg: #eef2ff;
+    --border: #e8e2d8;
+    --shadow: 0 2px 12px rgba(28,24,18,0.07);
+    --shadow-lg: 0 8px 32px rgba(28,24,18,0.12);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--ink);
+    min-height: 100vh;
+  }
+
+  /* ── LAYOUT ── */
+  .page { max-width: 740px; margin: 0 auto; padding: 48px 20px 80px; }
+  .page.wide { max-width: 1000px; }
+
+  /* ── TYPOGRAPHY ── */
+  h1 { font-family: 'Cormorant Garamond', serif; font-size: 2.6rem; font-weight: 700; color: var(--ink); line-height: 1.15; }
+  h2 { font-family: 'Cormorant Garamond', serif; font-size: 1.45rem; font-weight: 600; color: var(--ink); }
+  h3 { font-family: 'Cormorant Garamond', serif; font-size: 1.2rem; font-weight: 600; color: var(--ink); }
+  .eyebrow { font-size: 11px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); }
+  .muted { color: var(--ink-muted); font-size: 13px; }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--warm-white);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    box-shadow: var(--shadow);
+    margin-bottom: 20px;
+    overflow: hidden;
+  }
+  .card-header {
+    padding: 18px 24px 14px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: flex-start; gap: 12px;
+  }
+  .card-header .emoji { font-size: 22px; margin-top: 1px; flex-shrink: 0; }
+  .card-header-text h2 { margin-bottom: 2px; }
+  .card-header-text p { font-size: 13px; color: var(--ink-muted); }
+  .card-body { padding: 20px 24px; }
+
+  /* ── ITEM ROWS ── */
+  .item-row {
+    padding: 14px 24px;
+    border-bottom: 1px solid #f0ebe0;
+    transition: background 0.2s;
+  }
+  .item-row:last-child { border-bottom: none; }
+  .item-row.status-si      { background: var(--green-bg); }
+  .item-row.status-parcial { background: var(--amber-bg); }
+  .item-row.status-no      { background: var(--red-bg); }
+  .item-row.status-nd      { background: var(--slate-bg); }
+  .item-text { font-size: 14px; font-weight: 500; color: var(--ink); margin-bottom: 3px; }
+  .item-hint { font-size: 12px; color: var(--ink-muted); font-style: italic; }
+  .item-nota-preview { font-size: 12px; color: var(--gold); font-style: italic; margin-top: 5px; }
+  .item-controls { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+
+  /* ── BUTTONS ── */
+  .btn-status {
+    border: 1.5px solid; border-radius: 6px; padding: 4px 12px;
+    font-size: 12px; font-family: 'DM Sans', sans-serif; font-weight: 600;
+    cursor: pointer; transition: all 0.15s; background: white;
+  }
+  .btn-status.si     { border-color: var(--green); color: var(--green); }
+  .btn-status.si.active { background: var(--green); color: white; }
+  .btn-status.parcial { border-color: var(--amber); color: var(--amber); }
+  .btn-status.parcial.active { background: var(--amber); color: white; }
+  .btn-status.no     { border-color: var(--red); color: var(--red); }
+  .btn-status.no.active { background: var(--red); color: white; }
+  .btn-status.nd     { border-color: var(--slate); color: var(--slate); }
+  .btn-status.nd.active { background: var(--slate); color: white; }
+  .btn-nota { border: 1.5px solid var(--gold-light); color: var(--gold); background: white; border-radius: 6px; padding: 4px 12px; font-size: 12px; font-family: 'DM Sans', sans-serif; font-weight: 600; cursor: pointer; transition: all 0.15s; }
+  .btn-nota:hover, .btn-nota.open { background: var(--gold-pale); }
+
+  .btn-primary {
+    background: var(--ink); color: white; border: none;
+    border-radius: 8px; padding: 13px 30px;
+    font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 600;
+    cursor: pointer; transition: opacity 0.2s; display: inline-flex; align-items: center; gap: 8px;
+  }
+  .btn-primary:hover { opacity: 0.88; }
+  .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-secondary {
+    background: white; color: var(--ink-light); border: 1.5px solid var(--border);
+    border-radius: 8px; padding: 10px 20px;
+    font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 500;
+    cursor: pointer; transition: all 0.15s;
+  }
+  .btn-secondary:hover { border-color: var(--ink-muted); }
+
+  /* ── FORM INPUTS ── */
+  .field { margin-bottom: 18px; }
+  .field label { display: block; font-size: 13px; font-weight: 600; color: var(--ink); margin-bottom: 6px; }
+  .field input, .field textarea {
+    width: 100%; border: 1.5px solid var(--border); border-radius: 7px;
+    padding: 9px 12px; font-size: 14px; font-family: 'DM Sans', sans-serif;
+    color: var(--ink); background: var(--warm-white); outline: none;
+    transition: border-color 0.15s; resize: vertical;
+  }
+  .field input:focus, .field textarea:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(184,134,78,0.1); }
+  .field .confirmed { font-size: 11px; color: var(--blue); margin-top: 4px; font-weight: 500; }
+  .nota-area { margin-top: 10px; display: none; }
+  .nota-area.open { display: block; }
+
+  /* ── PROGRESS ── */
+  .progress-wrap { margin: 20px 0 0; }
+  .progress-bar { height: 5px; background: var(--border); border-radius: 99px; overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--gold), #d4a96a); transition: width 0.4s; }
+  .progress-label { font-size: 12px; color: var(--ink-muted); margin-top: 5px; }
+
+  /* ── STATS ROW ── */
+  .stats-row { display: flex; gap: 12px; flex-wrap: wrap; margin: 18px 0; }
+  .stat-box { background: var(--warm-white); border: 1px solid var(--border); border-radius: 8px; padding: 10px 16px; min-width: 88px; }
+  .stat-val { font-family: 'Cormorant Garamond', serif; font-size: 22px; font-weight: 700; }
+  .stat-lbl { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-muted); }
+
+  /* ── LEGEND ── */
+  .legend { background: var(--warm-white); border: 1px solid var(--border); border-radius: 8px; padding: 12px 20px; margin-bottom: 24px; display: flex; gap: 18px; flex-wrap: wrap; align-items: center; }
+  .legend-item { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ink-light); }
+  .dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+
+  /* ── DIVIDER ── */
+  .section-divider { display: flex; align-items: center; gap: 14px; margin: 28px 0; }
+  .section-divider hr { flex: 1; border: none; border-top: 1px solid var(--border); }
+  .section-divider span { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink-muted); white-space: nowrap; }
+
+  /* ── BLUE ACCENT CARD (open sections) ── */
+  .card.accent-blue { border-left: 4px solid var(--blue); }
+  .card.accent-blue .card-header { background: #f7f8ff; }
+
+  /* ── SUBMIT CARD ── */
+  .submit-card { background: var(--gold-pale); border: 1px solid var(--gold-light); border-radius: 10px; padding: 26px 28px; margin-bottom: 16px; }
+
+  /* ── CONFIRMATION SCREEN ── */
+  #screen-done { display: none; }
+  .done-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; background: var(--cream); }
+  .done-card { background: var(--warm-white); border: 1px solid var(--border); border-radius: 12px; max-width: 460px; width: 100%; padding: 48px 40px; text-align: center; box-shadow: var(--shadow-lg); }
+  .done-icon { font-size: 56px; margin-bottom: 20px; }
+  .done-note { background: var(--gold-pale); border-radius: 8px; padding: 12px 16px; font-size: 13px; color: var(--gold); margin-top: 20px; }
+
+  /* ── LOGIN SCREEN ── */
+  #screen-login { display: none; }
+  .login-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; background: var(--cream); }
+  .login-card { background: var(--warm-white); border: 1px solid var(--border); border-radius: 12px; max-width: 360px; width: 100%; padding: 40px 32px; box-shadow: var(--shadow-lg); text-align: center; }
+  .login-icon { font-size: 38px; margin-bottom: 14px; }
+  .login-card h2 { margin-bottom: 6px; }
+  .login-card p { font-size: 13px; color: var(--ink-muted); margin-bottom: 24px; }
+  .pw-error { font-size: 12px; color: var(--red); margin-top: 6px; display: none; }
+
+  /* ── ADVISOR SCREEN ── */
+  #screen-advisor { display: none; }
+  .advisor-grid { display: grid; grid-template-columns: 210px 1fr; gap: 20px; align-items: start; }
+  .sidebar { background: var(--warm-white); border: 1px solid var(--border); border-radius: 10px; padding: 10px; }
+  .sidebar-label { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink-muted); margin-bottom: 10px; padding-left: 4px; }
+  .client-btn { width: 100%; text-align: left; background: none; border: none; padding: 9px 10px; border-radius: 6px; cursor: pointer; transition: background 0.15s; border-left: 3px solid transparent; }
+  .client-btn:hover { background: var(--gold-pale); }
+  .client-btn.active { background: var(--gold-pale); border-left-color: var(--gold); }
+  .client-btn .cname { font-size: 13px; font-weight: 600; color: var(--ink); font-family: 'DM Sans', sans-serif; }
+  .client-btn .cdate { font-size: 11px; color: var(--ink-muted); margin-top: 2px; font-family: 'DM Sans', sans-serif; }
+  .client-btn .cissue { font-size: 11px; color: var(--red); margin-top: 2px; font-family: 'DM Sans', sans-serif; }
+  .detail-header { background: var(--warm-white); border: 1px solid var(--border); border-radius: 10px; padding: 18px 22px; margin-bottom: 16px; display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+  .detail-name { font-family: 'Cormorant Garamond', serif; font-size: 22px; font-weight: 700; color: var(--ink); }
+  .detail-date { font-size: 12px; color: var(--ink-muted); margin-top: 2px; }
+  .detail-stats { margin-left: auto; display: flex; gap: 20px; }
+  .ds-val { font-family: 'Cormorant Garamond', serif; font-size: 26px; font-weight: 700; text-align: center; }
+  .ds-lbl { font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-muted); text-align: center; }
+  .answer-block { margin-bottom: 14px; }
+  .answer-q { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-muted); margin-bottom: 5px; }
+  .answer-a { font-size: 14px; color: var(--ink); background: var(--cream); border: 1px solid var(--border); border-radius: 6px; padding: 9px 12px; line-height: 1.6; }
+  .answer-a.empty { color: var(--ink-muted); font-style: italic; }
+  .review-item { padding: 12px 22px; border-bottom: 1px solid var(--border); display: flex; align-items: flex-start; gap: 12px; }
+  .review-item:last-child { border-bottom: none; }
+  .review-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; margin-top: 4px; }
+  .review-text { flex: 1; font-size: 14px; font-weight: 500; color: var(--ink); }
+  .review-nota { font-size: 12px; color: var(--gold); font-style: italic; margin-top: 3px; }
+  .review-empty { font-size: 12px; color: var(--ink-muted); font-style: italic; margin-top: 2px; }
+  .status-tag { font-size: 12px; font-weight: 700; border-radius: 6px; padding: 2px 10px; border: 1.5px solid; flex-shrink: 0; }
+  .tag-si      { color: var(--green); border-color: var(--green); }
+  .tag-parcial { color: var(--amber); border-color: var(--amber); }
+  .tag-no      { color: var(--red);   border-color: var(--red); }
+  .tag-nd      { color: var(--slate); border-color: var(--slate); }
+  .empty-state { text-align: center; padding: 60px 20px; color: var(--ink-muted); }
+  .empty-state .empty-icon { font-size: 44px; margin-bottom: 14px; }
+
+  /* ── TOPBAR (advisor) ── */
+  .topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 28px; flex-wrap: wrap; gap: 12px; }
+
+  /* ── ADVISOR LINK ── */
+  .advisor-link { text-align: center; margin-bottom: 40px; }
+  .advisor-link button { background: none; border: none; font-size: 12px; color: #ccc; cursor: pointer; font-family: 'DM Sans', sans-serif; text-decoration: underline; }
+
+  /* ── ERROR BANNER ── */
+  .error-banner { background: #fdf0ee; border: 1px solid #f5c6c2; border-radius: 7px; padding: 10px 14px; font-size: 13px; color: var(--red); margin-bottom: 16px; display: none; }
+
+  @media (max-width: 640px) {
+    h1 { font-size: 2rem; }
+    .advisor-grid { grid-template-columns: 1fr; }
+    .sidebar { margin-bottom: 0; }
+    .detail-stats { margin-left: 0; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════════
+     SCREEN: CLIENT FORM
+═══════════════════════════════════════════════════════ -->
+<div id="screen-client">
+<div class="page">
+
+  <!-- Header -->
+  <div style="margin-bottom:32px; padding-bottom:28px; border-bottom:2px solid var(--gold-light);">
+    <div class="eyebrow" style="margin-bottom:10px;">Diagnóstico inicial</div>
+    <h1 style="margin-bottom:8px;">Checklist Contable</h1>
+    <p style="font-size:15px; color:var(--ink-light); margin-bottom:22px;">Persona física · Facturación y declaraciones · Con atrasos</p>
+
+    <div class="field">
+      <label>Tu nombre completo <span style="color:var(--red)">*</span></label>
+      <input type="text" id="client-name" placeholder="Ej: María González López" />
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-box"><div class="stat-val" id="stat-checklist" style="color:var(--ink)">0/20</div><div class="stat-lbl">Checklist</div></div>
+      <div class="stat-box"><div class="stat-val" id="stat-issues" style="color:var(--red)">0</div><div class="stat-lbl">Problemas</div></div>
+      <div class="stat-box"><div class="stat-val" id="stat-partial" style="color:var(--amber)">0</div><div class="stat-lbl">Parciales</div></div>
+      <div class="stat-box"><div class="stat-val" id="stat-context" style="color:var(--blue)">0/7</div><div class="stat-lbl">Contexto</div></div>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+      <div class="progress-label" id="progress-label">0% del checklist completado</div>
+    </div>
+  </div>
+
+  <!-- Legend -->
+  <div class="legend">
+    <span class="eyebrow" style="font-size:10px;">Respuesta</span>
+    <div class="legend-item"><div class="dot" style="background:var(--green)"></div> Sí</div>
+    <div class="legend-item"><div class="dot" style="background:var(--amber)"></div> Parcial</div>
+    <div class="legend-item"><div class="dot" style="background:var(--red)"></div> No</div>
+    <div class="legend-item"><div class="dot" style="background:var(--slate)"></div> N/D</div>
+  </div>
+
+  <!-- Open sections injected here -->
+  <div id="open-sections-container"></div>
+
+  <!-- Divider -->
+  <div class="section-divider"><hr/><span>Diagnóstico técnico</span><hr/></div>
+
+  <!-- Checklist sections injected here -->
+  <div id="checklist-container"></div>
+
+  <!-- Submit -->
+  <div class="submit-card">
+    <h3 style="margin-bottom:8px;">¿Todo listo?</h3>
+    <p style="font-size:14px; color:var(--ink-light); margin-bottom:20px; line-height:1.65;">
+      Cuando termines, da clic en el botón para enviar tus respuestas. Tu asesor las recibirá y se pondrá en contacto contigo pronto.
+    </p>
+    <div class="error-banner" id="submit-error">⚠️ Hubo un error al enviar. Verifica tu conexión e intenta de nuevo.</div>
+    <button class="btn-primary" id="btn-submit" onclick="handleSubmit()">
+      <span>📤</span> Enviar respuestas
+    </button>
+  </div>
+
+  <div class="advisor-link">
+    <button onclick="showLogin()">Acceso asesor</button>
+  </div>
+
+</div>
+</div><!-- end screen-client -->
+
+
+<!-- ═══════════════════════════════════════════════════════
+     SCREEN: DONE
+═══════════════════════════════════════════════════════ -->
+<div id="screen-done">
+  <div class="done-wrap">
+    <div class="done-card">
+      <div class="done-icon">✅</div>
+      <h2 id="done-title" style="margin-bottom:12px;">¡Listo!</h2>
+      <p style="font-size:15px; color:var(--ink-light); line-height:1.7;">
+        Tus respuestas fueron enviadas correctamente.<br/>Tu asesor las revisará y se pondrá en contacto contigo pronto.
+      </p>
+      <div class="done-note">Puedes cerrar esta página con confianza 🙌</div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════
+     SCREEN: LOGIN
+═══════════════════════════════════════════════════════ -->
+<div id="screen-login">
+  <div class="login-wrap">
+    <div class="login-card">
+      <div class="login-icon">🔐</div>
+      <h2>Acceso asesor</h2>
+      <p>Ingresa la contraseña para ver las respuestas de tus clientes</p>
+      <div class="field" style="text-align:left;">
+        <input type="password" id="pw-input" placeholder="Contraseña..." onkeydown="if(event.key==='Enter') doLogin()" />
+        <div class="pw-error" id="pw-error">Contraseña incorrecta.</div>
+      </div>
+      <button class="btn-primary" style="width:100%; justify-content:center; margin-bottom:10px;" onclick="doLogin()">Entrar</button>
+      <button class="btn-secondary" style="width:100%;" onclick="showClient()">← Volver al formulario</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════
+     SCREEN: ADVISOR
+═══════════════════════════════════════════════════════ -->
+<div id="screen-advisor">
+<div class="page wide">
+
+  <div class="topbar">
+    <div>
+      <div class="eyebrow" style="margin-bottom:6px;">Vista asesor</div>
+      <h1 style="font-size:2rem;">Respuestas de clientes</h1>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center;">
+      <button class="btn-secondary" onclick="loadResponses()" id="btn-refresh">↻ Actualizar</button>
+      <button class="btn-secondary" onclick="showClient()">← Volver al formulario</button>
+    </div>
+  </div>
+
+  <div id="advisor-content"></div>
+
+</div>
+</div>
+
+
+<script>
+// ─────────────────────────────────────────────────────────────────────────────
+// CONFIG
+// ─────────────────────────────────────────────────────────────────────────────
+const SHEETS_URL = "https://script.google.com/macros/s/AKfycbxRop1LTXtR32gvM55WpZC-4pXN7Q6C61QYEIkwmHgJ2Qhov-0H1-peP78_sNyRcxXzbg/exec";
+const ADVISOR_PW = "asesor2024";
+
+// ─────────────────────────────────────────────────────────────────────────────
+// DATA
+// ─────────────────────────────────────────────────────────────────────────────
+const OPEN_SECTIONS = [
+  {
+    id:"problema", emoji:"💬", title:"¿Por qué estás buscando apoyo?",
+    desc:"Cuéntanos el problema con tus propias palabras, sin tecnicismos",
+    preguntas:[
+      {id:"p1", label:"¿Qué está pasando? ¿Qué te tiene preocupado?", placeholder:"Ej: 'Llevo 6 meses sin declarar y el SAT me mandó un correo'...", rows:3},
+      {id:"p2", label:"¿Desde cuándo tienes este problema?", placeholder:"Ej: 'Desde enero de 2024', 'desde que cambié de contador'...", rows:2},
+      {id:"p3", label:"¿Qué has intentado hacer para resolverlo hasta ahora?", placeholder:"Ej: 'Nada todavía', 'fui al SAT pero no entendí'...", rows:2},
+    ]
+  },
+  {
+    id:"operaciones", emoji:"⚙️", title:"¿Cómo funcionan tus operaciones hoy?",
+    desc:"Queremos entender cómo generas ingresos y cómo manejas lo administrativo",
+    preguntas:[
+      {id:"o1", label:"¿A qué te dedicas? ¿Qué servicio o producto vendes?", placeholder:"Ej: 'Soy diseñador gráfico freelancer', 'vendo ropa por Instagram'...", rows:2},
+      {id:"o2", label:"¿Cómo te pagan tus clientes? ¿Te piden factura?", placeholder:"Ej: 'Transferencia bancaria, casi nunca me piden factura'...", rows:2},
+      {id:"o3", label:"¿Tienes contador o alguien que te ayude? ¿O estás solo?", placeholder:"Ej: 'Estoy solo, nunca he tenido contador'...", rows:2},
+      {id:"o4", label:"¿Cuál es tu resultado ideal al terminar este proceso?", placeholder:"Ej: 'Ponerme al corriente y no tener más sustos del SAT'...", rows:2},
+    ]
+  }
+];
+
+const SECTIONS = [
+  {
+    id:"situacion", emoji:"🔍", title:"Situación actual en el SAT",
+    desc:"Entender dónde está parado antes de actuar",
+    items:[
+      {id:"s1", text:"¿Tiene RFC activo y vigente?", nota:"Se puede verificar en sat.gob.mx con su CURP"},
+      {id:"s2", text:"¿Tiene e.firma (FIEL) vigente?", nota:"Indispensable para muchos trámites. Vigencia 4 años desde emisión"},
+      {id:"s3", text:"¿Tiene Certificado de Sello Digital (CSD) activo?", nota:"Necesario para timbrar facturas. Puede estar cancelado por incumplimiento"},
+      {id:"s4", text:"¿Conoce su régimen fiscal actual?", nota:"Ej: RESICO, Actividad Empresarial y Profesional, etc."},
+      {id:"s5", text:"¿Tiene acceso a su buzón tributario en el SAT?", nota:"Por ahí llegan notificaciones oficiales"},
+      {id:"s6", text:"¿Tiene opinión de cumplimiento (32-D) positiva?", nota:"Muchos clientes o contratos la requieren"},
+    ]
+  },
+  {
+    id:"facturacion", emoji:"🧾", title:"Facturación (CFDI)",
+    desc:"Cómo está emitiendo y recibiendo comprobantes",
+    items:[
+      {id:"f1", text:"¿Está emitiendo facturas (CFDI 4.0) correctamente?", nota:"Desde enero 2023 la versión 3.3 quedó obsoleta"},
+      {id:"f2", text:"¿Usa un PAC autorizado para timbrar?", nota:"Ej: Facturama, SAT directo, Contpaqi, etc."},
+      {id:"f3", text:"¿Incluye correctamente el uso de CFDI del receptor?", nota:"Error común: poner 'G03' cuando debería ser 'P01' o 'S01'"},
+      {id:"f4", text:"¿Tiene facturas de gastos deducibles guardadas?", nota:"Necesita CFDI a su nombre con RFC correcto"},
+      {id:"f5", text:"¿Hay facturas emitidas sin haber cobrado (o viceversa)?", nota:"El SAT cruza ingresos facturados vs declarados"},
+      {id:"f6", text:"¿Ha cancelado facturas correctamente?", nota:"Desde 2022 se necesita motivo de cancelación"},
+    ]
+  },
+  {
+    id:"declaraciones", emoji:"📋", title:"Declaraciones y pagos",
+    desc:"El estado de sus obligaciones fiscales",
+    items:[
+      {id:"d1", text:"¿Están al corriente las declaraciones mensuales de ISR?", nota:"Si hay atrasos, ya hay recargos acumulando"},
+      {id:"d2", text:"¿Están al corriente las declaraciones mensuales de IVA?", nota:"Si cobra IVA en sus facturas, debe declararlo cada mes"},
+      {id:"d3", text:"¿Se presentó la declaración anual del último ejercicio?", nota:"Personas físicas: presentarla en abril del año siguiente"},
+      {id:"d4", text:"¿Sabe cuántos meses atrasados tiene y de qué año?", nota:"Clave para estimar el costo de ponerse al corriente"},
+      {id:"d5", text:"¿Ha recibido cartas invitación o requerimientos del SAT?", nota:"Requerimiento formal = multa. Invitación = sin sanción aún"},
+      {id:"d6", text:"¿Tiene registro de los ingresos cobrados mes a mes?", nota:"Sin esto es imposible armar declaraciones correctas"},
+    ]
+  },
+  {
+    id:"orden", emoji:"📁", title:"Orden y documentación",
+    desc:"Lo que necesitamos para poder trabajar",
+    items:[
+      {id:"o1c", text:"¿Tiene acceso a su portal del SAT (RFC + contraseña)?", nota:"Sin acceso no se puede hacer casi nada"},
+      {id:"o2c", text:"¿Tiene guardadas sus facturas emitidas de los últimos 3-5 años?", nota:"El SAT puede revisarlas"},
+      {id:"o3c", text:"¿Tiene estados de cuenta bancarios de los periodos con atrasos?", nota:"Base para reconstruir ingresos si no hay registros"},
+      {id:"o4c", text:"¿Tiene contratos o acuerdos con sus clientes principales?", nota:"Útil para justificar ingresos ante el SAT"},
+    ]
+  }
+];
+
+const STATUS_CFG = {
+  si:      {label:"✓ Sí",     dot:"var(--green)", bg:"status-si",      tag:"tag-si"},
+  parcial: {label:"~ Parcial",dot:"var(--amber)", bg:"status-parcial",  tag:"tag-parcial"},
+  no:      {label:"✗ No",     dot:"var(--red)",   bg:"status-no",       tag:"tag-no"},
+  nd:      {label:"? N/D",    dot:"var(--slate)", bg:"status-nd",       tag:"tag-nd"},
+};
+
+// ─────────────────────────────────────────────────────────────────────────────
+// STATE
+// ─────────────────────────────────────────────────────────────────────────────
+const state = { checks:{}, notas:{}, openNotas:{}, answers:{} };
+const allItems    = SECTIONS.flatMap(s => s.items);
+const allPreguntas = OPEN_SECTIONS.flatMap(s => s.preguntas);
+
+// ─────────────────────────────────────────────────────────────────────────────
+// RENDER: CLIENT FORM
+// ─────────────────────────────────────────────────────────────────────────────
+function renderOpenSections() {
+  const container = document.getElementById('open-sections-container');
+  container.innerHTML = OPEN_SECTIONS.map(sec => `
+    <div class="card accent-blue" style="margin-bottom:20px;">
+      <div class="card-header">
+        <div class="emoji">${sec.emoji}</div>
+        <div class="card-header-text">
+          <h2>${sec.title}</h2>
+          <p>${sec.desc}</p>
+        </div>
+      </div>
+      <div class="card-body" style="display:flex;flex-direction:column;gap:16px;">
+        ${sec.preguntas.map(p => `
+          <div class="field" style="margin-bottom:0;">
+            <label>${p.label}</label>
+            <textarea rows="${p.rows}" placeholder="${p.placeholder}"
+              oninput="state.answers['${p.id}']=this.value;updateStats();updateConfirmed(this,'conf-${p.id}')"
+            ></textarea>
+            <div class="confirmed" id="conf-${p.id}" style="display:none;">✓ Listo</div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderChecklist() {
+  const container = document.getElementById('checklist-container');
+  container.innerHTML = SECTIONS.map(sec => `
+    <div class="card" style="margin-bottom:20px;">
+      <div class="card-header">
+        <div class="emoji">${sec.emoji}</div>
+        <div class="card-header-text">
+          <h2>${sec.title}</h2>
+          <p>${sec.desc}</p>
+        </div>
+      </div>
+      ${sec.items.map(item => `
+        <div class="item-row" id="row-${item.id}">
+          <div class="item-text">${item.text}</div>
+          <div class="item-hint">${item.nota}</div>
+          <div class="item-controls">
+            ${['si','parcial','no','nd'].map(k => `
+              <button class="btn-status ${k}" id="btn-${item.id}-${k}"
+                onclick="toggleStatus('${item.id}','${k}')">
+                ${STATUS_CFG[k].label}
+              </button>
+            `).join('')}
+            <button class="btn-nota" id="btnnota-${item.id}" onclick="toggleNota('${item.id}')">✎ Nota</button>
+          </div>
+          <div class="nota-area" id="nota-area-${item.id}">
+            <textarea class="field" style="margin:0;width:100%;border:1.5px solid var(--border);border-radius:6px;padding:8px 10px;font-size:13px;font-family:'DM Sans',sans-serif;resize:vertical;background:var(--warm-white);outline:none;"
+              rows="2" placeholder="Agrega contexto o detalles..."
+              oninput="state.notas['${item.id}']=this.value;updateNotaPreview('${item.id}')"></textarea>
+          </div>
+          <div class="item-nota-preview" id="nota-preview-${item.id}" style="display:none;"></div>
+        </div>
+      `).join('')}
+    </div>
+  `).join('');
+}
+
+function updateConfirmed(el, confId) {
+  const conf = document.getElementById(confId);
+  if (conf) conf.style.display = el.value.trim() ? 'block' : 'none';
+}
+
+function toggleStatus(id, val) {
+  const current = state.checks[id];
+  state.checks[id] = current === val ? null : val;
+  // update button styles
+  ['si','parcial','no','nd'].forEach(k => {
+    const btn = document.getElementById(`btn-${id}-${k}`);
+    if (btn) btn.classList.toggle('active', state.checks[id] === k);
+  });
+  // update row bg
+  const row = document.getElementById(`row-${id}`);
+  if (row) {
+    row.className = 'item-row' + (state.checks[id] ? ' status-'+state.checks[id] : '');
+  }
+  updateStats();
+}
+
+function toggleNota(id) {
+  state.openNotas[id] = !state.openNotas[id];
+  const area = document.getElementById(`nota-area-${id}`);
+  const btn  = document.getElementById(`btnnota-${id}`);
+  if (area) area.classList.toggle('open', state.openNotas[id]);
+  if (btn)  btn.classList.toggle('open', state.openNotas[id]);
+}
+
+function updateNotaPreview(id) {
+  const preview = document.getElementById(`nota-preview-${id}`);
+  const val = state.notas[id] || '';
+  if (preview) {
+    preview.style.display = val.trim() && !state.openNotas[id] ? 'block' : 'none';
+    preview.textContent = '📝 ' + val;
+  }
+}
+
+function updateStats() {
+  const answered  = Object.values(state.checks).filter(Boolean).length;
+  const issues    = Object.values(state.checks).filter(v=>v==='no').length;
+  const partials  = Object.values(state.checks).filter(v=>v==='parcial').length;
+  const ctxDone   = allPreguntas.filter(p=>(state.answers[p.id]||'').trim()).length;
+  const total     = allItems.length;
+  const pct       = total > 0 ? Math.round((answered/total)*100) : 0;
+
+  document.getElementById('stat-checklist').textContent = `${answered}/${total}`;
+  document.getElementById('stat-issues').textContent    = issues;
+  document.getElementById('stat-partial').textContent   = partials;
+  document.getElementById('stat-context').textContent   = `${ctxDone}/${allPreguntas.length}`;
+  document.getElementById('progress-fill').style.width  = pct+'%';
+  document.getElementById('progress-label').textContent = `${pct}% del checklist completado`;
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// SUBMIT
+// ─────────────────────────────────────────────────────────────────────────────
+async function handleSubmit() {
+  const name = document.getElementById('client-name').value.trim();
+  if (!name) { alert('Por favor escribe tu nombre antes de enviar.'); return; }
+
+  const btn = document.getElementById('btn-submit');
+  const errBanner = document.getElementById('submit-error');
+  btn.disabled = true;
+  btn.innerHTML = '<span>⏳</span> Enviando...';
+  errBanner.style.display = 'none';
+
+  const lbl = {si:'Sí', no:'No', parcial:'Parcial', nd:'N/D'};
+  const notasStr = Object.entries(state.notas)
+    .filter(([,v])=>v.trim())
+    .map(([k,v])=>`${k}: ${v}`)
+    .join(' | ');
+
+  const row = [
+    new Date().toLocaleString('es-MX'),
+    name,
+    state.answers.p1||'', state.answers.p2||'', state.answers.p3||'',
+    state.answers.o1||'', state.answers.o2||'', state.answers.o3||'', state.answers.o4||'',
+    ...allItems.map(i => lbl[state.checks[i.id]||'']||'-'),
+    notasStr
+  ];
+
+  try {
+    await fetch(SHEETS_URL, {
+      method:'POST', mode:'no-cors',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ row })
+    });
+    document.getElementById('done-title').textContent = `¡Listo, ${name}!`;
+    showScreen('done');
+  } catch(e) {
+    errBanner.style.display = 'block';
+    btn.disabled = false;
+    btn.innerHTML = '<span>📤</span> Enviar respuestas';
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// SCREENS
+// ─────────────────────────────────────────────────────────────────────────────
+function showScreen(name) {
+  ['client','done','login','advisor'].forEach(s => {
+    document.getElementById('screen-'+s).style.display = s===name ? 'block' : 'none';
+  });
+}
+function showLogin()  { showScreen('login'); }
+function showClient() { showScreen('client'); document.getElementById('pw-input').value=''; document.getElementById('pw-error').style.display='none'; }
+
+function doLogin() {
+  const val = document.getElementById('pw-input').value;
+  if (val === ADVISOR_PW) {
+    document.getElementById('pw-error').style.display = 'none';
+    showScreen('advisor');
+    loadResponses();
+  } else {
+    document.getElementById('pw-error').style.display = 'block';
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// ADVISOR: LOAD FROM SHEETS
+// ─────────────────────────────────────────────────────────────────────────────
+let allResponses = [];
+let selectedIdx  = 0;
+
+async function loadResponses() {
+  const content = document.getElementById('advisor-content');
+  const btn = document.getElementById('btn-refresh');
+  btn.textContent = '⏳ Cargando...';
+  btn.disabled = true;
+  content.innerHTML = '<div class="empty-state"><div class="empty-icon">⏳</div><p>Cargando respuestas...</p></div>';
+
+  try {
+    const res  = await fetch(SHEETS_URL + '?action=read');
+    const data = await res.json();
+    allResponses = (data.rows || []).slice(1).reverse(); // skip header, newest first
+    selectedIdx  = 0;
+    renderAdvisor();
+  } catch(e) {
+    content.innerHTML = `
+      <div class="empty-state">
+        <div class="empty-icon">⚠️</div>
+        <p style="color:var(--red);">Error al cargar. Asegúrate que el script de Google tiene el método GET habilitado.</p>
+      </div>`;
+  }
+  btn.textContent = '↻ Actualizar';
+  btn.disabled = false;
+}
+
+function renderAdvisor() {
+  const content = document.getElementById('advisor-content');
+  if (!allResponses.length) {
+    content.innerHTML = `
+      <div class="empty-state">
+        <div class="empty-icon">📭</div>
+        <p>Aún no hay respuestas guardadas.<br/>Comparte el checklist con tu cliente para empezar.</p>
+      </div>`;
+    return;
+  }
+
+  const sub = allResponses[selectedIdx];
+  // col order: fecha, nombre, p1,p2,p3,o1,o2,o3,o4, s1..s6,f1..f6,d1..d6,o1c..o4c, notas
+  const [fecha, nombre, p1,p2,p3,o1,o2,o3,o4, ...rest] = sub;
+  const checkVals = rest.slice(0, allItems.length);
+  const notasVal  = rest[allItems.length] || '';
+
+  const issuesN  = checkVals.filter(v=>v==='No').length;
+  const partialsN= checkVals.filter(v=>v==='Parcial').length;
+  const correctN = checkVals.filter(v=>v==='Sí').length;
+
+  const tagMap = {'Sí':'tag-si','No':'tag-no','Parcial':'tag-parcial','N/D':'tag-nd','-':''};
+  const dotMap = {'Sí':'var(--green)','No':'var(--red)','Parcial':'var(--amber)','N/D':'var(--slate)','-':'var(--border)'};
+  const bgMap  = {'Sí':'background:var(--green-bg)','No':'background:var(--red-bg)','Parcial':'background:var(--amber-bg)','N/D':'background:var(--slate-bg)','-':''};
+
+  const openAnswersData = [
+    {sec:OPEN_SECTIONS[0], vals:[p1,p2,p3]},
+    {sec:OPEN_SECTIONS[1], vals:[o1,o2,o3,o4]},
+  ];
+
+  content.innerHTML = `
+    <div class="advisor-grid">
+      <!-- sidebar -->
+      <div class="sidebar">
+        <div class="sidebar-label">Clientes (${allResponses.length})</div>
+        ${allResponses.map((r,i)=>{
+          const issues = r.slice(9, 9+allItems.length).filter(v=>v==='No').length;
+          return `
+          <button class="client-btn ${i===selectedIdx?'active':''}" onclick="selectClient(${i})">
+            <div class="cname">${r[1]||'Sin nombre'}</div>
+            <div class="cdate">${r[0]||''}</div>
+            ${issues > 0 ? `<div class="cissue">🔴 ${issues} problema${issues>1?'s':''}</div>` : ''}
+          </button>`;
+        }).join('')}
+      </div>
+
+      <!-- detail -->
+      <div>
+        <div class="detail-header">
+          <div>
+            <div class="detail-name">${nombre||'Sin nombre'}</div>
+            <div class="detail-date">${fecha||''}</div>
+          </div>
+          <div class="detail-stats">
+            <div><div class="ds-val" style="color:var(--red)">${issuesN}</div><div class="ds-lbl">Problemas</div></div>
+            <div><div class="ds-val" style="color:var(--amber)">${partialsN}</div><div class="ds-lbl">Parciales</div></div>
+            <div><div class="ds-val" style="color:var(--green)">${correctN}</div><div class="ds-lbl">Correctos</div></div>
+          </div>
+        </div>
+
+        ${openAnswersData.map(({sec,vals})=>`
+          <div class="card accent-blue" style="margin-bottom:16px;">
+            <div class="card-header"><div class="emoji">${sec.emoji}</div><div class="card-header-text"><h2>${sec.title}</h2></div></div>
+            <div class="card-body" style="display:flex;flex-direction:column;gap:14px;">
+              ${sec.preguntas.map((p,i)=>`
+                <div class="answer-block">
+                  <div class="answer-q">${p.label}</div>
+                  <div class="answer-a ${(vals[i]||'').trim()?'':'empty'}">${(vals[i]||'').trim()||'Sin respuesta'}</div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `).join('')}
+
+        ${SECTIONS.map((sec,si)=>`
+          <div class="card" style="margin-bottom:16px;">
+            <div class="card-header"><div class="emoji">${sec.emoji}</div><div class="card-header-text"><h2>${sec.title}</h2></div></div>
+            ${sec.items.map((item,ii)=>{
+              const idx = SECTIONS.slice(0,si).reduce((a,s)=>a+s.items.length,0)+ii;
+              const val = checkVals[idx]||'-';
+              const nota = notasVal.split(' | ').find(n=>n.startsWith(item.id+':'));
+              const notaText = nota ? nota.replace(item.id+': ','') : '';
+              return `
+              <div class="review-item" style="${bgMap[val]||''}">
+                <div class="review-dot" style="background:${dotMap[val]}"></div>
+                <div style="flex:1;">
+                  <div class="review-text">${item.text}</div>
+                  ${notaText ? `<div class="review-nota">📝 ${notaText}</div>` : ''}
+                  ${val==='-' ? `<div class="review-empty">Sin respuesta</div>` : ''}
+                </div>
+                ${val!=='-' ? `<div class="status-tag ${tagMap[val]||''}">${val}</div>` : ''}
+              </div>`;
+            }).join('')}
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function selectClient(idx) {
+  selectedIdx = idx;
+  renderAdvisor();
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// INIT
+// ─────────────────────────────────────────────────────────────────────────────
+renderOpenSections();
+renderChecklist();
+updateStats();
+showScreen('client');
+</script>
+</body>
+</html>
